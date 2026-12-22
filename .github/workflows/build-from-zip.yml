@@ -69,7 +69,7 @@ jobs:
         working-directory: source
         run: |
           set -euo pipefail
-          APP=$(find "$HOME/Library/Developer/Xcode/DerivedData" -type d -name 'SJLite.app' | head -1)
+          APP=$(find build -type d -name 'SJLite.app' | head -1)
           test -n "$APP"
           rm -rf out && mkdir -p out/Payload
           cp -R "$APP" out/Payload/SJLite.app
