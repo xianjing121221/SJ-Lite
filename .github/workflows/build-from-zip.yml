@@ -1,0 +1,70 @@
+name: Build SJ-Lite from uploaded zip
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "SJ-Lite_KFD_Test.zip"
+      - ".github/workflows/build-from-zip.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract SJ-Lite source
+        run: |
+          set -euo pipefail
+          rm -rf source
+          mkdir source
+          unzip -q SJ-Lite_KFD_Test.zip -d source
+          ls -la source
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: source
+        run: |
+          set -euo pipefail
+          xcodegen generate --spec project.yml
+
+      - name: Build SJLite.app (unsigned AArch64)
+        working-directory: source
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project SJLite.xcodeproj \
+            -target SJLite \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package unsigned IPA
+        working-directory: source
+        run: |
+          set -euo pipefail
+          APP=$(find build/Build/Products -maxdepth 3 -name 'SJLite.app' -type d | head -1)
+          test -n "$APP"
+          rm -rf out && mkdir -p out/Payload
+          cp -R "$APP" out/Payload/SJLite.app
+          (cd out && zip -qry ../SJLite-unsigned.ipa Payload)
+          ls -lh SJLite-unsigned.ipa
+          shasum -a 256 SJLite-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SJLite-unsigned-ipa
+          path: source/SJLite-unsigned.ipa
+          if-no-files-found: error
