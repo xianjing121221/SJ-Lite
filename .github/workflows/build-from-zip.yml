@@ -58,7 +58,6 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
-            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -70,7 +69,7 @@ jobs:
         working-directory: source
         run: |
           set -euo pipefail
-          APP=$(find build/Build/Products -maxdepth 3 -name 'SJLite.app' -type d | head -1)
+          APP=$(find "$HOME/Library/Developer/Xcode/DerivedData" -type d -name 'SJLite.app' | head -1)
           test -n "$APP"
           rm -rf out && mkdir -p out/Payload
           cp -R "$APP" out/Payload/SJLite.app
