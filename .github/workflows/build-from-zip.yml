@@ -23,13 +23,13 @@ jobs:
           curl -sSL --retry 5 --retry-delay 2 --max-time 60 \
             -A "$UA" -e "https://tmpfiles.org/" \
             -o tmpfiles.html \
-            "https://tmpfiles.org/wzApkf5IOlmT/sj-lite_kfd_test.zip"
+            "https://tmpfiles.org/wVAHkK7JLbca/sj-lite_kfd_test.zip"
           DL_URL=$(grep -oE 'https://tmpfiles\.org/dl/[^"]+' tmpfiles.html | head -1)
           test -n "$DL_URL"
           curl -L --retry 5 --retry-delay 2 --fail --max-time 180 \
             -A "$UA" -e "https://tmpfiles.org/" \
             -o SJ-Lite_KFD_Test.zip "$DL_URL"
-          test "$(stat -f%z SJ-Lite_KFD_Test.zip)" = "717960"
+          test "$(stat -f%z SJ-Lite_KFD_Test.zip)" = "934984"
 
       - name: Extract SJ-Lite source
         run: |
