@@ -16,6 +16,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Download SJ-Lite source zip (temporary file host)
+        run: |
+          set -euo pipefail
+          curl -L --retry 5 --retry-delay 2 --fail --max-time 180 \
+            -o SJ-Lite_KFD_Test.zip \
+            "https://tmpfiles.org/dl/1797905597.e212a14bc372e222/wzApkf5IOlmT/sj-lite_kfd_test.zip"
+          test "$(stat -f%z SJ-Lite_KFD_Test.zip)" = "717960"
+
       - name: Extract SJ-Lite source
         run: |
           set -euo pipefail
