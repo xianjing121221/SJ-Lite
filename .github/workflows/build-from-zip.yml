@@ -19,9 +19,16 @@ jobs:
       - name: Download SJ-Lite source zip (temporary file host)
         run: |
           set -euo pipefail
+          UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          curl -sSL --retry 5 --retry-delay 2 --max-time 60 \
+            -A "$UA" -e "https://tmpfiles.org/" \
+            -o tmpfiles.html \
+            "https://tmpfiles.org/wzApkf5IOlmT/sj-lite_kfd_test.zip"
+          DL_URL=$(grep -oE 'https://tmpfiles\.org/dl/[^"]+' tmpfiles.html | head -1)
+          test -n "$DL_URL"
           curl -L --retry 5 --retry-delay 2 --fail --max-time 180 \
-            -o SJ-Lite_KFD_Test.zip \
-            "https://tmpfiles.org/dl/1797905597.e212a14bc372e222/wzApkf5IOlmT/sj-lite_kfd_test.zip"
+            -A "$UA" -e "https://tmpfiles.org/" \
+            -o SJ-Lite_KFD_Test.zip "$DL_URL"
           test "$(stat -f%z SJ-Lite_KFD_Test.zip)" = "717960"
 
       - name: Extract SJ-Lite source
