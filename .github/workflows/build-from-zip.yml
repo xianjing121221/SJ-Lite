@@ -16,20 +16,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download SJ-Lite source zip (temporary file host)
+      - name: Verify SJ-Lite source zip in repository
         run: |
           set -euo pipefail
-          UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
-          curl -sSL --retry 5 --retry-delay 2 --max-time 60 \
-            -A "$UA" -e "https://tmpfiles.org/" \
-            -o tmpfiles.html \
-            "https://tmpfiles.org/weAnkDth5GEm/sj-lite_kfd_test.zip"
-          DL_URL=$(grep -oE 'https://tmpfiles\.org/dl/[^"]+' tmpfiles.html | head -1)
-          test -n "$DL_URL"
-          curl -L --retry 5 --retry-delay 2 --fail --max-time 180 \
-            -A "$UA" -e "https://tmpfiles.org/" \
-            -o SJ-Lite_KFD_Test.zip "$DL_URL"
-          test "$(stat -f%z SJ-Lite_KFD_Test.zip)" = "3146870"
+          test "$(stat -f%z SJ-Lite_KFD_Test.zip)" = "3147824"
 
       - name: Extract SJ-Lite source
         run: |
